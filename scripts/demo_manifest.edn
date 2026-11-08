@@ -120,10 +120,14 @@
                              :input [[1.5 :key "one"] [3.0 :key "two"] [4.5 :key "four"] [6.0 :key "one"]]}
   "clipboard-text"          {:input [[1.5 :key "c"] [3.5 :key "v"]]}
   "input-multitouch"        {:duration 8
-                             :input [[0.8 :click 240 200 {:hold 300}] [1.6 :click 330 250 {:hold 300}]
-                                     [2.4 :click 420 190 {:hold 300}] [3.2 :click 500 260 {:hold 300}]
-                                     [4.0 :click 560 330 {:hold 300}] [4.8 :click 460 360 {:hold 300}]
-                                     [5.6 :click 350 330 {:hold 300}] [6.4 :click 270 270 {:hold 300}]]}
+                             ;; The app keeps a breadcrumb trail of the pointer while
+                             ;; the button is down, so drags leave a mark that a
+                             ;; still frame shows; :move first so the press starts
+                             ;; from a current position.
+                             :input [[0.8 :move 200 220] [1.0 :drag 200 220 600 220 {:steps 80}]
+                                     [2.4 :move 600 220] [2.6 :drag 600 220 420 380 {:steps 80}]
+                                     [4.0 :move 420 380] [4.2 :drag 420 380 260 300 {:steps 80}]
+                                     [5.6 :move 260 300] [5.8 :drag 260 300 400 160 {:steps 80}]]}
   ;; Keys, not clicks: when this was written, synthetic clicks were pid-routed
   ;; and raylib ignores pid-routed BUTTON events (screen-grab 4a364cf now posts
   ;; :click globally; not re-measured here). The example drives the same state

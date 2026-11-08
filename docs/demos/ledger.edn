@@ -86,7 +86,7 @@
   "input-box" {:sha "55e41f2809f0b5733f15deb7ed178fe66be2d6e97a9d0068b58fae394794a6bd", :settings [6 10 480 "gif"], :bytes 7631, :at "2026-10-06T01:07:53.340616Z"}
   "input-gamepad" {:sha "faed6076be60cb495a6128b82e0efe6aae0e8ef3216256279863401cce82ca6a", :settings [6 10 480 "gif"], :bytes 8120, :at "2026-10-06T01:07:53.340619Z"}
   "input-gestures" {:sha "b391e359e99f4ef8e58a34eb1282d8fa10c19b8d22b5b029ee069538dbca194d", :settings [6 10 480 "gif"], :bytes 5843, :at "2026-10-06T01:07:53.340620Z"}
-  "input-multitouch" {:sha "3e50e88f5226b172b9a02fdc51ec31585b0617f0bef34b28f0a2fecd2fc2d244", :settings [8 10 480 "gif"], :bytes 5596, :at "2026-10-06T01:07:53.340621Z"}
+  "input-multitouch" {:sha "3e50e88f5226b172b9a02fdc51ec31585b0617f0bef34b28f0a2fecd2fc2d244", :settings [8 10 480 "gif"], :bytes 108093, :at "2026-11-03T09:33:01.758334Z"}
   "input-virtual-controls" {:sha "15e3c4907ff3bb6dc6409a66682e715d8cf6f5246b609c8580f84e878470a22c", :settings [8 10 480 "gif"], :bytes 7722, :at "2026-10-06T01:07:53.340622Z"}
   "julia-set" {:sha "9ec4024c79645edbb1becf68b75ec25ad4dcb5e0e6fbe25d39b6cfc63b43a3cf", :settings [6 10 480 "gif"], :bytes 29020, :at "2026-10-06T01:07:53.340623Z"}
   "kaleidoscope" {:sha "ff1d3e69fc064e3076ac5ccc2bbd0e717475eb37bc1380ac7c578921e35a775b", :settings [6 10 480 "gif"], :bytes 986098, :at "2026-10-06T01:07:53.340624Z"}
