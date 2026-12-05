@@ -1,6 +1,9 @@
 # jolt's classpath cache, created by any `jolt -M:<alias>` run (root or demo)
 .jolt/
 
+# the port `jolt nrepl-server` chose, removed when the server stops
+.nrepl-port
+
 # smoke-test screenshots (RAYLIB_APP_SHOT) and mouse-painting's save
 shot*.png
 raylib_shot.png

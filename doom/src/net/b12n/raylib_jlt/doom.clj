@@ -170,7 +170,46 @@
    :flash 0.0
    :fps 0.0
    :fps-frames 0
-   :fps-elapsed 0.0})
+   :fps-elapsed 0.0
+   ;; Off under `--no-mouse`, so the game leaves the pointer alone.
+   :mouse-look? true})
+
+;; --- reaching the running game from a REPL -----------------------------------
+;; The frame loop owns the state and the window, so a REPL touches neither
+;; directly. It reads the last frame's state from `live`, and it hands the loop
+;; a function with `poke!`. The loop applies those between frames, on the thread
+;; that owns the window.
+
+;; The state the last frame drew.
+(defonce live (atom nil))
+
+;; Functions of state -> state, waiting for the next frame.
+(defonce pokes (atom []))
+
+(defn poke!
+  "Queue `f`, a function of the game state, for the frame loop to apply before
+  its next frame: `(poke! #(assoc % :health 100))`."
+  [f]
+  (swap! pokes conj f)
+  nil)
+
+(defn apply-pokes
+  "Run every queued poke over `s`. A poke that throws is reported and skipped,
+  so a typo at the REPL can't take the window down with it."
+  [s]
+  (let [fs @pokes]
+    ;; Drop exactly the ones taken, so a poke queued meanwhile stays for the
+    ;; next frame.
+    (swap! pokes #(subvec % (count fs)))
+    (reduce (fn [s f]
+              (try
+                (f s)
+                (catch Exception e
+                  (binding [*out* *err*]
+                    (println "[doom] poke failed:" (ex-message e)))
+                  s)))
+            s
+            fs)))
 
 ;; Per-frame scratch, not game state: the wall distance for each column, written
 ;; by the wall pass and read by the sprite pass.
@@ -408,7 +447,7 @@
   [s dt]
   (let [;; Mouse look: read the offset from the window centre, turn by it, then
         ;; warp the pointer back, so it can turn forever without leaving.
-        dxm (- (rl/get-mouse-x) (quot W 2))
+        dxm (if (:mouse-look? s) (- (rl/get-mouse-x) (quot W 2)) 0)
         s (cond-> s
             (not (zero? dxm)) (rotate (* dxm 0.0022))
             (rl/key-down? rl/KEY-LEFT) (rotate (* -1.8 dt))
@@ -417,7 +456,8 @@
                    (if (or (rl/key-down? rl/KEY-S) (rl/key-down? rl/KEY-DOWN)) -1 0))
         strafe (+ (if (rl/key-down? rl/KEY-D) 1 0)
                   (if (rl/key-down? rl/KEY-A) -1 0))]
-    (rl/set-mouse-position (quot W 2) (quot H 2))
+    (when (:mouse-look? s)
+      (rl/set-mouse-position (quot W 2) (quot H 2)))
     (cond-> s
       (or (not= 0 forward) (not= 0 strafe))
       (move {:forward forward
@@ -582,21 +622,26 @@
   (draw-hud! s))
 
 (defn -main
-  [& _]
+  "`--no-mouse` turns mouse look off and leaves the pointer alone, which is what
+  you want when the game runs beside an editor."
+  [& args]
   (rl/window! {:width W
                :height H
                :title "doom-like raycaster"})
   (rl/set-target-fps 60)
-  (rl/hide-cursor)
   ;; Only now is there a GL context to upload a texture into.
-  (let [atlas-id (rl/texture-from-fn TILE (* TILE TILES) atlas-pixel)
+  (let [mouse-look? (not (some #{"--no-mouse"} args))
+        atlas-id (rl/texture-from-fn TILE (* TILE TILES) atlas-pixel)
         deadline (app/auto-quit-deadline)]
-    (rl/set-mouse-position (quot W 2) (quot H 2))
+    (when mouse-look?
+      (rl/hide-cursor)
+      (rl/set-mouse-position (quot W 2) (quot H 2)))
     (let [final (loop [frame 0
-                       s (initial-state)]
-                  (if-not (app/keep-running? deadline)
+                       s (assoc (initial-state) :mouse-look? mouse-look?)]
+                  (if (or (:quit? s) (not (app/keep-running? deadline)))
                     s
-                    (let [s' (step s)]
+                    (let [s' (apply-pokes (step s))]
+                      (reset! live s')
                       (rl/begin-drawing)
                       (draw-state! atlas-id s')
                       (app/maybe-screenshot! frame 60)
@@ -607,7 +652,23 @@
       (rl/close-window)
       (println "kills:" (:kills final) "health:" (:health final)))))
 
-;; To run this from your editor
+;; To run this from your editor, connected to `jolt nrepl-server`. Evaluate the
+;; forms one at a time and watch the window.
 (comment
-  (rl/run! -main)
+  ;; open the window, with mouse look off so the pointer stays yours
+  (rl/run! (fn [] (-main "--no-mouse")))
+
+  ;; read the running game
+  (select-keys @live [:health :kills :fps])
+
+  ;; change what it draws: re-evaluate anything the frame loop calls
+  (def CEILING (rl/rgba 60 110 190 255))
+  (defn shade [_dist _side] 255)
+
+  ;; change its state, applied by the loop between frames
+  (poke! #(assoc % :health 100))
+  (poke! #(rotate % 0.5))
+
+  ;; close the window
+  (poke! #(assoc % :quit? true))
   nil)
