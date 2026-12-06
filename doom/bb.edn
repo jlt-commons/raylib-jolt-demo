@@ -6,4 +6,6 @@
   run {:doc "▶ a textured raycaster: one ray per screen column"
        :override-builtin true
        :task (let [{:keys [exit]} (shell {:continue true} jolt-cmd "-M:run")]
-               (when-not (zero? exit) (System/exit exit)))}}}
+               (when-not (zero? exit) (System/exit exit)))}
+  nrepl {:doc "an nREPL server on a free port, written to .nrepl-port, for changing the game while it runs"
+         :task (shell jolt-cmd "nrepl-server" "0")}}}
